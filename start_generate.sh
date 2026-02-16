@@ -11,8 +11,8 @@ USER="dein_benutzername"
 SPACE_KEY="PROJ"
 
 # 1. Passwort-Abfrage (Eingabe bleibt unsichtbar)
-echo "Anmeldung fuer Confluence-Benutzer: $USER"
-read -s -p "Passwort/API-Token eingeben: " PASS
+echo "Anmeldung fuer Confluence-TU: $USER"
+read -s -p "Passwort eingeben: " PASS
 echo ""
 
 # Erzeugung des Tokens für Basic Auth (Wichtig: Basic statt Bearer)

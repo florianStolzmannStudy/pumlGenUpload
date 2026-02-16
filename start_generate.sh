@@ -34,10 +34,7 @@ mkdir -p "$OUTPUT_DIR"
 
 if [ -d "$SOURCE_DIR" ]; then
     echo "INFO: Erzeuge Bilder mit PlantUML..."
-    # -S Parameter injizieren Design-Vorgaben direkt (keine Config-Datei nötig)
     java -jar "$JAR_FILE" \
-         -S"skinparam classAttributeIconSize 0" \
-         -S"hide circles" \
          -tpng -o "$(pwd)/$OUTPUT_DIR" "$SOURCE_DIR/*.puml"
 else
     echo "ERROR: Quellordner $SOURCE_DIR nicht gefunden."

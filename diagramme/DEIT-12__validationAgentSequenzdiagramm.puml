@@ -1,0 +1,77 @@
+@startuml
+title Sequenzdiagramm - XML & BiPRO Validierung (DB-gestützt)
+hide footbox
+
+actor "Aufrufender Agent" as Caller
+
+participant "Validation Agent" as VA
+participant "Schema Validation Service" as SVS
+participant "BiPRO Validation Service" as BVS
+participant "Data Service" as DS
+
+participant "Error Response Builder" as ERB
+
+Caller -> VA : validate(xml, biproVersion, service)
+activate VA
+
+VA -> SVS : validateSchema(xml, biproVersion, service)
+deactivate VA
+activate SVS
+
+SVS -> DS : getSchemaData (biproVersion, service)
+deactivate SVS
+activate DS
+
+DS -> DS : collectSchemaData (biproVersion, service)
+DS --> SVS : schemaDataList
+deactivate DS
+activate SVS
+
+SVS -> SVS : doSchemaDataValidation (xml, schemaDataList)
+SVS --> VA : schemaResult (valid, errorList)
+deactivate SVS
+activate VA
+
+alt Schema ist nicht valide
+  VA -> ERB : buildResponse (errorList)
+  deactivate VA
+  activate ERB
+  ERB -> ERB : buildErrorMessage (errorList)
+  ERB --> VA : errorMessage
+  deactivate ERB
+  activate VA
+else Schema ist valide
+  VA -> BVS : validateBiPRO(xml, biproVersion, service)
+  deactivate VA
+  activate BVS
+
+  BVS -> DS : getBiPROData (biproVersion, service)
+  deactivate BVS
+  activate DS
+
+  DS -> DS : collectBiPROData (biproVersion, service)
+  DS --> BVS : BiPRODataList
+  deactivate DS
+  activate BVS
+
+  BVS -> BVS : doBiPRODataValidation (xml, BiPRODataList)
+
+  BVS --> VA : biproResult (valid, errorList)
+  deactivate BVS
+  activate VA
+
+  alt BiPRO ist nicht valide
+    VA -> ERB : buildResponse (errorList)
+    deactivate VA
+    activate ERB
+    ERB -> ERB : buildErrorMessage (errorList)
+    ERB --> VA : errorMessage
+
+    deactivate ERB
+    activate VA
+  end
+end
+
+VA --> Caller : response (valid, errorMessage)
+deactivate VA
+@enduml
